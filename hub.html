@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إدارة العملاء · نِظام</title>
+<style>
+  :root{
+    --teal:#0e7c86; --teal-dark:#0a5b63; --ink:#0b2427; --muted:#5d777b;
+    --paper:#f4f9f9; --card:#ffffff; --line:#d9e6e7; --ok:#0f7b4f; --bad:#b3261e;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Tajawal","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.6;
+    padding-bottom:40px;
+  }
+  header.top{
+    background:var(--teal); color:#fff; padding:14px 18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  header.top .logo{
+    width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;font-weight:700;font-size:18px;
+  }
+  header.top h1{font-size:17px;margin:0;font-weight:700}
+  header.top small{display:block;font-weight:400;opacity:.8;font-size:12px}
+  main{max-width:720px;margin:0 auto;padding:18px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin-bottom:16px;
+  }
+  h2{font-size:16px;margin:0 0 14px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+  .fld{margin-bottom:14px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  input,select{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    font:inherit;background:#fff;color:var(--ink);
+  }
+  input:focus,select:focus{outline:2px solid rgba(14,124,134,.25);border-color:var(--teal)}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+  button{
+    font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;
+    background:var(--teal);color:#fff;cursor:pointer;
+  }
+  button:hover{background:var(--teal-dark)}
+  button.ghost{background:transparent;color:var(--teal);border:1px solid var(--line)}
+  button.small{padding:7px 12px;font-size:13px}
+  button[disabled]{opacity:.6;cursor:default}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .bar span{font-size:13px;color:var(--muted)}
+  .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:12px;display:none}
+  .msg.on{display:block}
+  .msg.err{background:#fdeceb;color:var(--bad);border:1px solid #f6c9c6}
+  .msg.ok{background:#e9f7f0;color:var(--ok);border:1px solid #bfe6d2}
+  .out dl{margin:0}
+  .out .k{font-size:12px;color:var(--muted);margin-top:10px}
+  .out .v{
+    display:flex;align-items:center;gap:8px;justify-content:space-between;
+    background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+    font-size:14px;word-break:break-all;
+  }
+  .out .v code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .clients{list-style:none;margin:0;padding:0}
+  .clients li{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;
+  }
+  .clients li:last-child{border-bottom:0}
+  .clients a{color:var(--teal);text-decoration:none;font-size:13px}
+  .muted{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">ن</div>
+  <div>
+    <h1>إدارة العملاء</h1>
+    <small>ضيف محل جديد وخد روابطه وبيانات دخوله</small>
+  </div>
+</header>
+
+<main>
+  <!-- دخول المسؤول -->
+  <section id="authView" class="card">
+    <h2>ادخل بحسابك</h2>
+    <div id="authMsg" class="msg err"></div>
+    <form id="authForm">
+      <div class="fld">
+        <label for="email">الإيميل</label>
+        <input id="email" type="email" autocomplete="username" dir="ltr" required>
+      </div>
+      <div class="fld">
+        <label for="password">كلمة السر</label>
+        <input id="password" type="password" autocomplete="current-password" dir="ltr" required>
+      </div>
+      <button id="signInBtn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <!-- إضافة عميل -->
+  <section id="appView" hidden>
+    <div class="bar">
+      <span id="whoami"></span>
+      <button class="ghost small" id="signOutBtn" type="button">خروج</button>
+    </div>
+
+    <div class="card">
+      <h2>عميل جديد</h2>
+      <div id="formMsg" class="msg"></div>
+      <form id="clientForm">
+        <div class="fld">
+          <label for="shopName">اسم المحل</label>
+          <input id="shopName" required placeholder="مثال: حلاق النخبة">
+        </div>
+        <div class="fld">
+          <label for="slug">رابط المحل</label>
+          <input id="slug" dir="ltr" required placeholder="nour-barber" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]">
+          <div class="hint">حروف إنجليزي صغيرة وأرقام وشرطات بس. ده اللي هيبقى في لينك الموقع.</div>
+        </div>
+        <div class="fld">
+          <label for="type">نوع النشاط</label>
+          <select id="type">
+            <option value="barber">حلاقة وتجميل</option>
+            <option value="clinic">عيادة</option>
+            <option value="workshop">ورشة</option>
+            <option value="restaurant">مطعم وكافيه</option>
+            <option value="general">خدمات عامة</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="ownerEmail">إيميل صاحب المحل</label>
+          <input id="ownerEmail" type="email" dir="ltr" required placeholder="owner@example.com">
+          <div class="hint">ده اللي هيدخل بيه على لوحة التحكم بتاعته.</div>
+        </div>
+        <div class="fld">
+          <label for="tempPass">كلمة سر مؤقتة</label>
+          <div class="row">
+            <input id="tempPass" dir="ltr" required minlength="6">
+            <button class="ghost small" id="regen" type="button" style="flex:0 0 auto">جدّد</button>
+          </div>
+          <div class="hint">ابعتاها لصاحب المحل مع اللينك، ويخزّنها في مكان آمن.</div>
+        </div>
+        <button id="createBtn" type="submit">اعمل الموقع</button>
+      </form>
+    </div>
+
+    <div class="card out" id="out" hidden>
+      <h2>تم ✓ الموقع جاهز</h2>
+      <div class="msg ok on" id="outMsg"></div>
+      <dl>
+        <div class="k">لينك الموقع</div>
+        <div class="v"><code id="siteLink"></code><button class="small" data-copy="siteLink" type="button">نسخ</button></div>
+        <div class="k">لينك لوحة التحكم</div>
+        <div class="v"><code id="dashLink"></code><button class="small" data-copy="dashLink" type="button">نسخ</button></div>
+        <div class="k">إيميل صاحب المحل</div>
+        <div class="v"><code id="outEmail"></code><button class="small" data-copy="outEmail" type="button">نسخ</button></div>
+        <div class="k">كلمة السر المؤقتة</div>
+        <div class="v"><code id="outPass"></code><button class="small" data-copy="outPass" type="button">نسخ</button></div>
+      </dl>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <a id="waLink" href="#" target="_blank" rel="noopener" style="text-decoration:none"><button type="button">ابعتها على واتساب</button></a>
+        <button class="ghost" id="againBtn" type="button">ضيف عميل تاني</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>العملاء</h2>
+      <div id="clientsMsg" class="muted">بيحمّل…</div>
+      <ul class="clients" id="clients"></ul>
+    </div>
+  </section>
+</main>
+
+<script>/* مولّد أوتوماتيك من cloud/config.json — عدّل الـ json مش الملف ده */
+window.NIZAM_SUPABASE={
+  "url": "https://pfdyrczautyqdflqklzs.supabase.co",
+  "anonKey": "sb_publishable_KTYhwkyosqJ2zzcMgSQLjw_qKr7g9d7",
+  "siteBase": "https://abdelhadymokhtar.github.io/nizam-sites/"
+};
+</script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.NIZAM_SUPABASE || {};
+  var SKEY = "nizam:hub:session";
+  var session = null;
+  var $ = function (s) { return document.querySelector(s); };
+
+  function loadSession() {
+    try { session = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { session = null; }
+    if (session && session.expires_at && session.expires_at * 1000 < Date.now() - 60000) session = null;
+  }
+  function saveSession(s) {
+    session = s;
+    if (s) localStorage.setItem(SKEY, JSON.stringify(s));
+    else localStorage.removeItem(SKEY);
+  }
+  function authHeaders() {
+    var h = { apikey: CFG.anonKey, "Content-Type": "application/json" };
+    if (session && session.access_token) h.Authorization = "Bearer " + session.access_token;
+    return h;
+  }
+  async function refresh() {
+    if (!session || !session.refresh_token) return false;
+    var r = await fetch(CFG.url + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: CFG.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    });
+    if (!r.ok) { saveSession(null); return false; }
+    var j = await r.json();
+    j.expires_at = Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+    saveSession(j);
+    return true;
+  }
+  async function api(path, opts, retry) {
+    opts = opts || {};
+    opts.headers = authHeaders();
+    var r = await fetch(CFG.url + path, opts);
+    if (r.status === 401 && !retry) {
+      var ok = await refresh();
+      if (ok) return api(path, opts, true);
+    }
+    var text = await r.text();
+    var body = null;
+    try { body = text ? JSON.parse(text) : null; } catch (e) { body = { raw: text }; }
+    if (!r.ok) {
+      var m = (body && (body.message || body.error_description || body.error || body.msg || body.hint)) || ("HTTP " + r.status);
+      throw new Error(m);
+    }
+    return body;
+  }
+
+  function msg(el, text, kind) {
+    el.className = "msg on " + (kind || "err");
+    el.textContent = text;
+  }
+  function hide(el) { el.className = "msg"; el.textContent = ""; }
+
+  function makePassword() {
+    var abc = "abcdefghjkmnpqrstuvwxyz23456789";
+    var out = "";
+    for (var i = 0; i < 10; i++) out += abc[Math.floor(Math.random() * abc.length)];
+    return out;
+  }
+
+  /* بنجيب بيانات قالب النشاط من صفحة العرض نفسها (نفس طريقة لوحة التحكم) */
+  async function templateData(type, name, slug) {
+    var r = await fetch(CFG.siteBase + type + ".html?seed=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("مش قادر أجيب قالب النشاط");
+    var html = await r.text();
+    var m = html.match(/window\.__DATA__=(\{[\s\S]*?\});/);
+    if (!m) throw new Error("قالب النشاط مش مظبوط");
+    var d = JSON.parse(m[1]);
+    d.slug = slug;
+    d.type = type;
+    d.brand = d.brand || {};
+    d.brand.name = name;
+    d.brand.monogram = (name || "؟").trim().charAt(0);
+    d.createdAt = new Date().toISOString();
+    return d;
+  }
+
+  async function signIn(email, password) {
+    var r = await fetch(CFG.url + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: CFG.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    });
+    var j = await r.json();
+    if (!r.ok) throw new Error(j.error_description || j.msg || j.error || "دخول فشل");
+    j.expires_at = Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+    saveSession(j);
+    return j.user;
+  }
+
+  function showApp() {
+    $("#authView").hidden = true;
+    $("#appView").hidden = false;
+    $("#whoami").textContent = (session && session.user && session.user.email) || "";
+    loadClients();
+  }
+  function showAuth() {
+    $("#appView").hidden = true;
+    $("#authView").hidden = false;
+  }
+
+  async function loadClients() {
+    var box = $("#clients"), m = $("#clientsMsg");
+    box.innerHTML = "";
+    try {
+      /* قراءة عامة: كل المواقع المنشورة */
+      var r = await fetch(CFG.url + "/rest/v1/sites?select=slug,data&order=slug.asc", {
+        headers: { apikey: CFG.anonKey }
+      });
+      var rows = await r.json();
+      if (!Array.isArray(rows) || !rows.length) { m.textContent = "مفيش عملاء لسه."; return; }
+      m.textContent = rows.length + " موقع";
+      rows.forEach(function (row) {
+        var li = document.createElement("li");
+        var nm = (row.data && row.data.brand && row.data.brand.name) || row.slug;
+        var a = document.createElement("a");
+        a.href = CFG.siteBase + "site.html?s=" + encodeURIComponent(row.slug);
+        a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "افتح الموقع";
+        var span = document.createElement("span");
+        span.textContent = nm + " · " + row.slug;
+        li.appendChild(span);
+        li.appendChild(a);
+        box.appendChild(li);
+      });
+    } catch (e) {
+      m.textContent = "مش قادر أقرا قائمة العملاء: " + e.message;
+    }
+  }
+
+  /* ---- events ---- */
+  $("#authForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var btn = $("#signInBtn");
+    btn.disabled = true;
+    hide($("#authMsg"));
+    try {
+      await signIn($("#email").value.trim(), $("#password").value);
+      showApp();
+    } catch (err) {
+      msg($("#authMsg"), "مش قادر أدخل: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("#signOutBtn").addEventListener("click", async function () {
+    try {
+      await fetch(CFG.url + "/auth/v1/logout", { method: "POST", headers: authHeaders() });
+    } catch (e) {}
+    saveSession(null);
+    showAuth();
+  });
+
+  $("#regen").addEventListener("click", function () {
+    $("#tempPass").value = makePassword();
+  });
+
+  $("#againBtn").addEventListener("click", function () {
+    $("#out").hidden = true;
+    $("#clientForm").reset();
+    $("#tempPass").value = makePassword();
+    hide($("#formMsg"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.addEventListener("click", function (e) {
+    var id = e.target && e.target.getAttribute && e.target.getAttribute("data-copy");
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var txt = el.textContent || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        e.target.textContent = "اتنسخ ✓";
+        setTimeout(function () { e.target.textContent = "نسخ"; }, 1500);
+      });
+    }
+  });
+
+  $("#clientForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var btn = $("#createBtn");
+    var slug = $("#slug").value.trim().toLowerCase();
+    var name = $("#shopName").value.trim();
+    var type = $("#type").value;
+    var email = $("#ownerEmail").value.trim();
+    var pass = $("#tempPass").value;
+
+    hide($("#formMsg"));
+    if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(slug)) {
+      msg($("#formMsg"), "رابط المحل لازم حروف إنجليزي صغيرة وأرقام وشرطات، من 3 لـ 30 حرف.");
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "بيتعمل…";
+    try {
+      var data = await templateData(type, name, slug);
+      await api("/rest/v1/rpc/create_client", {
+        method: "POST",
+        body: JSON.stringify({
+          p_slug: slug, p_name: name, p_type: type,
+          p_email: email, p_password: pass, p_data: data
+        })
+      });
+
+      var siteUrl = CFG.siteBase + "site.html?s=" + encodeURIComponent(slug);
+      var dashUrl = CFG.siteBase + "dashboard.html";
+      $("#siteLink").textContent = siteUrl;
+      $("#dashLink").textContent = dashUrl;
+      $("#outEmail").textContent = email;
+      $("#outPass").textContent = pass;
+      msg($("#outMsg"), "ابعت الأربع سطور دول لصاحب المحل.", "ok");
+
+      var text = "موقع " + name + " جاهز:\n" + siteUrl +
+        "\n\nلوحة التحكم بتاعتك:\n" + dashUrl +
+        "\nالإيميل: " + email +
+        "\nكلمة السر المؤقتة: " + pass +
+        "\n\nادخل من اللوحة وعدّل الأسعار والصور — التغيير بيظهر على الموقع على طول.";
+      $("#waLink").href = "https://wa.me/?text=" + encodeURIComponent(text);
+
+      $("#out").hidden = false;
+      $("#out").scrollIntoView({ behavior: "smooth", block: "start" });
+      loadClients();
+    } catch (err) {
+      var m = err.message || "حصلت مشكلة";
+      if (/not allowed/i.test(m)) m = "الحساب ده مش مسموح له يضيف عملاء.";
+      else if (/slug taken/i.test(m)) m = "الرابط ده مستخدم قبل كده، جرّب اسم تاني.";
+      else if (/email exists/i.test(m)) m = "فيه حساب بنفس الإيميل ده بالفعل.";
+      msg($("#formMsg"), m);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "اعمل الموقع";
+    }
+  });
+
+  /* ---- boot ---- */
+  (async function () {
+    if (!CFG.url || !CFG.anonKey) {
+      msg($("#authMsg"), "الإعدادات ناقصة (config).");
+      return;
+    }
+    $("#tempPass").value = makePassword();
+    loadSession();
+    if (session) {
+      try {
+        if (session.expires_at && session.expires_at * 1000 < Date.now() + 60000) await refresh();
+        if (session) { showApp(); return; }
+      } catch (e) {}
+    }
+    showAuth();
+  })();
+})();
+</script>
+</body>
+</html>
