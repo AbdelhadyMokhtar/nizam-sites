@@ -790,7 +790,7 @@ body { padding-bottom: 78px; }
     var mount = document.querySelector("[data-nizam-site]");
     if (!mount) return;
     var params = new URLSearchParams(location.search);
-    var slug = params.get("t") || "";
+    var slug = params.get("t") || (window.NIZAM_CLOUD && window.NIZAM_CLOUD.slug) || "";
     var data = window.__DATA__;
     if (!data && slug) {
       try {
