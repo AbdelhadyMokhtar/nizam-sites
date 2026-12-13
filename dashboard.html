@@ -491,7 +491,7 @@ window.NIZAM_SUPABASE={
       var r = await fetch(base + site.slug + ".html?seed=" + Date.now());
       if (!r.ok) return null;
       var html = await r.text();
-      var m = html.match(/window\.__DATA__=(\{[\s\S]*?\});<\/script>/);
+      var m = html.match(/window\.__DATA__=(\{[\s\S]*?\});/);
       if (!m) return null;
       var d = JSON.parse(m[1]);
       return d && d.brand ? d : null;
