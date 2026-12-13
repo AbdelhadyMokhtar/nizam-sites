@@ -219,6 +219,29 @@ textarea.inp { height: auto; padding: 10px 12px; line-height: 1.6; resize: verti
 
 <div class="toast" id="toast"></div>
 
+<script>
+/* دخول من لينك الإيميل: التوكنز بتيجي في آخر الرابط (#access_token=...) */
+(function () {
+  try {
+    var h = String(location.hash || "").replace(/^#/, "");
+    if (!h || h.indexOf("access_token=") === -1) return;
+    var p = new URLSearchParams(h);
+    var at = p.get("access_token"), rt = p.get("refresh_token"), ex = p.get("expires_in");
+    if (!at) return;
+    var me = null;
+    try {
+      var b = at.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      var payload = JSON.parse(atob(b));
+      me = { id: payload.sub, email: payload.email };
+    } catch (e) {}
+    localStorage.setItem("nizam:session", JSON.stringify({
+      access_token: at, refresh_token: rt,
+      expires_at: Math.floor(Date.now() / 1000) + (parseInt(ex, 10) || 3600), user: me
+    }));
+    history.replaceState(null, "", location.pathname + location.search);
+  } catch (e) {}
+})();
+</script>
 <script>/* مولّد أوتوماتيك من cloud/config.json — عدّل الـ json مش الملف ده */
 window.NIZAM_SUPABASE={
   "url": "https://pfdyrczautyqdflqklzs.supabase.co",
