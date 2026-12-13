@@ -419,7 +419,17 @@ window.NIZAM_SUPABASE={
       var name = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7) + "." + (ext || "jpg");
       var path = slug + "/" + name;
       var h = { apikey: cfg.anonKey, "Content-Type": blob.type || "image/jpeg", "x-upsert": "true" };
-      if (session && session.access_token) h.Authorization = "Bearer " + session.access_token;
+      if (Supa.linkToken) {
+        /* وضع اللينك: بنجيب تذكرة رفع مؤقتة من السيرفر، والتذكرة بتشتغل لمحل واحد بس */
+        var t = await request("/rest/v1/rpc/link_ticket", {
+          method: "POST",
+          body: JSON.stringify({ p_token: Supa.linkToken, p_slug: slug })
+        });
+        if (!t || !t.ticket) throw new Error("مش قادر أجهّز رفع الصورة");
+        path = t.ticket + "/" + slug + "/" + name;
+      } else if (session && session.access_token) {
+        h.Authorization = "Bearer " + session.access_token;
+      }
       var r = await fetch(cfg.url + "/storage/v1/object/photos/" + path, { method: "POST", headers: h, body: blob });
       if (!r.ok) {
         var t = await r.text();
