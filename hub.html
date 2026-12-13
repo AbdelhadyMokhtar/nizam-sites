@@ -181,7 +181,7 @@ window.NIZAM_SUPABASE={
   function openEditor(site) {
     $("#editor").hidden = false;
     $("#edName").textContent = site.name || site.slug;
-    $("#frameEdit").src = CFG.siteBase + "dashboard.html?k=" + encodeURIComponent(KEY) + "&s=" + encodeURIComponent(site.slug);
+    $("#frameEdit").src = CFG.siteBase + "dashboard.html?k=" + encodeURIComponent(KEY) + "&s=" + encodeURIComponent(site.slug) + "&v=6";
     $("#frameSite").src = siteUrl(site.slug) + "&v=" + Date.now();
     $("#openSite").href = siteUrl(site.slug);
   }
