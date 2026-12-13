@@ -386,6 +386,19 @@ window.NIZAM_SUPABASE={
       return Supa.user();
     },
 
+    /* ---- وضع اللينك: من غير إيميل ولا باسورد ---- */
+    linkToken: "",
+    useLink: function (t) { Supa.linkToken = t || ""; return Supa; },
+    linkHome: function () {
+      return request("/rest/v1/rpc/link_home", { method: "POST", body: JSON.stringify({ p_token: Supa.linkToken }) });
+    },
+    linkSave: function (slug, data, published) {
+      return request("/rest/v1/rpc/link_save", {
+        method: "POST",
+        body: JSON.stringify({ p_token: Supa.linkToken, p_slug: slug, p_data: data, p_published: published })
+      });
+    },
+
     /* ---- بيانات ---- */
     mySites: function () {
       return request("/rest/v1/sites?select=id,slug,name,published,owner_email,updated_at,data&order=name.asc");
@@ -526,7 +539,15 @@ window.NIZAM_SUPABASE={
     $("#authView").hidden = true;
     $("#appView").hidden = false;
     try {
-      S.sites = await Supa.mySites();
+      if (S.link) {
+        var home = await Supa.linkHome();
+        S.role = home.role;
+        S.sites = (home.sites || []).map(function (s) {
+          return { id: s.slug, slug: s.slug, name: s.name, type: s.type, published: s.published, data: s.data };
+        });
+      } else {
+        S.sites = await Supa.mySites();
+      }
     } catch (err) {
       showAuth("مش قادر أقرا بيانات الموقع: " + err.message);
       return;
@@ -537,7 +558,10 @@ window.NIZAM_SUPABASE={
       showAuth("الإيميل ده مش مربوط بأي موقع. كلّم اللي عملّك الموقع.");
       return;
     }
-    selectSite(S.sites[0]);
+    var want = new URLSearchParams(location.search).get("s") || "";
+    var pick = null;
+    if (want) for (var i = 0; i < S.sites.length; i++) if (S.sites[i].slug === want) pick = S.sites[i];
+    selectSite(pick || S.sites[0]);
   }
 
   /* لو الصف لسه فاضي، بنبدأ من بيانات الموقع المنشور نفسه
@@ -816,9 +840,13 @@ window.NIZAM_SUPABASE={
     setState("saving");
     $("#saveBtn").disabled = true;
     try {
-      var payload = { data: S.d, name: S.d.brand.name || S.site.name, updated_at: new Date().toISOString() };
-      var rows = await Supa.updateSite(S.site.id, payload);
-      if (rows && rows[0]) S.site = rows[0];
+      if (S.link) {
+        await Supa.linkSave(S.site.slug, S.d, S.site.published);
+      } else {
+        var payload = { data: S.d, name: S.d.brand.name || S.site.name, updated_at: new Date().toISOString() };
+        var rows = await Supa.updateSite(S.site.id, payload);
+        if (rows && rows[0]) S.site = rows[0];
+      }
       S.dirty = false;
       setState("saved");
       if (!silent) toast("اتحفظ ✓ التغيير ظاهر على الموقع", true);
@@ -884,6 +912,23 @@ window.NIZAM_SUPABASE={
     bindApp();
     if (!Supa.configured()) {
       showAuth("الإعدادات ناقصة: املا cloud/config.js بـ url و anonKey.");
+      return;
+    }
+    /* لينك فيه توكن: بندخل على طول من غير إيميل ولا باسورد */
+    var qk = new URLSearchParams(location.search).get("k") || "";
+    if (qk) {
+      try { localStorage.setItem("nizam:hublink", qk); } catch (e) {}
+    } else {
+      try { qk = localStorage.getItem("nizam:hublink") || ""; } catch (e) {}
+    }
+    if (qk) {
+      S.link = true;
+      Supa.useLink(qk);
+      var pb = $("#pwBtn");
+      if (pb) pb.style.display = "none";
+      var so = $("#signOut");
+      if (so) { so.textContent = "رجوع"; so.onclick = function () { location.href = "hub.html?k=" + encodeURIComponent(qk); }; }
+      await enterApp();
       return;
     }
     var u = await Supa.restore();
