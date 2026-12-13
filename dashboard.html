@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f5f7">
+<title>لوحة المحل · نِظام</title>
+<style>/* ==========================================================
+   نِظام — لوحة صاحب المحل (موبايل أولاً)
+   ========================================================== */
+:root {
+  --bg: #f4f5f7;
+  --card: #fff;
+  --ink: #14171c;
+  --mut: #667085;
+  --line: #e4e7ec;
+  --acc: #111827;
+  --ok: #12805c;
+  --danger: #b42318;
+  --font: "Tajawal", "Noto Sans Arabic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--ink);
+  font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  padding-bottom: 96px;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: #eef0f3; padding: 1px 6px; border-radius: 6px; }
+
+/* ---------- auth ---------- */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 24px 18px; }
+.auth-card { width: 100%; max-width: 380px; }
+.auth-mark {
+  width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #111827, #3b4453); color: #fff; font-weight: 800; font-size: 24px;
+  margin-bottom: 16px;
+}
+.auth h1 { font-size: 23px; font-weight: 800; }
+.auth p.sub { color: var(--mut); font-size: 14px; margin: 6px 0 22px; }
+.auth .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: 0; z-index: 30; background: rgba(244,245,247,.92);
+  backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+}
+.top-in { display: flex; align-items: center; gap: 10px; padding: 10px 14px; max-width: 720px; margin: 0 auto; }
+.mono {
+  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 18px; flex: none; background: #111827;
+}
+.top b { display: block; font-size: 15px; line-height: 1.25; }
+.top span.small { font-size: 11.5px; color: var(--mut); }
+.top-actions { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; }
+
+.tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 10px; max-width: 720px; margin: 0 auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button {
+  flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 7px 13px; font: inherit; font-size: 13.5px; font-weight: 600; color: #475467; cursor: pointer;
+}
+.tabs button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+/* ---------- panels ---------- */
+.panel { max-width: 720px; margin: 0 auto; padding: 6px 14px 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.lead { color: var(--mut); font-size: 13.5px; margin: 4px 0 14px; }
+.grp { font-size: 13px; font-weight: 800; color: #344054; margin: 18px 0 8px; }
+
+/* ---------- fields ---------- */
+.fld { display: block; margin-bottom: 12px; }
+.fld > span { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: #344054; }
+.fld small { display: block; color: var(--mut); font-size: 11.5px; margin-top: 4px; }
+.inp {
+  width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fff; padding: 0 12px; font: inherit; font-size: 15px; color: var(--ink);
+}
+textarea.inp { height: auto; padding: 10px 12px; line-height: 1.6; resize: vertical; }
+.inp:focus { outline: 2px solid rgba(17,24,39,.12); border-color: #b9bec7; }
+.grid2 { display: grid; gap: 0 10px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 42px; padding: 0 16px; border-radius: 11px; border: 1px solid transparent;
+  background: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.btn.primary { background: var(--acc); color: #fff; }
+.btn.primary[disabled] { opacity: .55; }
+.btn.ghost { border-color: var(--line); }
+.btn.sm { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
+.btn.block { width: 100%; }
+.btn.danger { color: var(--danger); }
+
+/* ---------- lists ---------- */
+.list { display: grid; gap: 8px; }
+.row { display: flex; gap: 6px; align-items: center; }
+.row .inp { flex: 1 1 auto; min-width: 0; }
+.ic {
+  width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: #fff;
+  cursor: pointer; flex: none; font-size: 14px; line-height: 1; color: var(--danger);
+}
+.svc-item { border: 1px solid var(--line); border-radius: 13px; padding: 10px; background: #fff; display: grid; gap: 6px; }
+.svc-line { display: grid; grid-template-columns: 1fr 78px 62px 34px; gap: 6px; align-items: center; }
+@media (max-width: 520px) { .svc-line { grid-template-columns: 1fr 70px 34px; } .svc-line .unit { display: none; } }
+
+/* ---------- photos ---------- */
+.photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 560px) { .photos { grid-template-columns: repeat(3, 1fr); } }
+.photo { position: relative; border-radius: 13px; overflow: hidden; background: #eef0f3; aspect-ratio: 4/5; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .cap { position: absolute; inset-inline: 0; bottom: 0; padding: 16px 8px 6px; background: linear-gradient(to top, rgba(0,0,0,.6), transparent); }
+.photo .cap input {
+  width: 100%; border: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; padding: 0;
+}
+.photo .cap input::placeholder { color: rgba(255,255,255,.7); }
+.photo .del {
+  position: absolute; top: 6px; inset-inline-end: 6px; width: 28px; height: 28px; border-radius: 999px;
+  border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; cursor: pointer;
+}
+.add-photo {
+  border: 1.5px dashed #c3c8d1; border-radius: 13px; aspect-ratio: 4/5; display: grid; place-items: center;
+  background: #fafbfc; cursor: pointer; color: var(--mut); font-size: 13px; font-weight: 600; text-align: center; padding: 8px;
+}
+.add-photo span { display: block; font-size: 22px; line-height: 1.2; }
+.uploading { opacity: .5; pointer-events: none; }
+
+/* ---------- hours ---------- */
+.hrow { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 8px 10px; margin-bottom: 6px; }
+.hrow b { width: 64px; font-size: 13.5px; flex: none; }
+.hrow .inp { height: 36px; flex: 1 1 0; min-width: 0; font-size: 13px; padding: 0 8px; }
+.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #475467; white-space: nowrap; }
+
+/* ---------- save bar ---------- */
+.savebar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+  background: rgba(255,255,255,.95); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.savebar-in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.state { font-size: 12.5px; color: var(--mut); }
+.state.dirty { color: #b54708; font-weight: 700; }
+.state.saved { color: var(--ok); font-weight: 700; }
+.savebar .btn { margin-inline-start: auto; }
+
+/* ---------- misc ---------- */
+.toast {
+  position: fixed; inset-inline: 0; bottom: 84px; margin: 0 auto; width: max-content; max-width: 90%;
+  background: #101828; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px;
+  opacity: 0; transform: translateY(6px); transition: .2s; pointer-events: none; z-index: 60;
+}
+.toast.on { opacity: 1; transform: none; }
+.toast.ok { background: var(--ok); }
+.err { color: var(--danger); font-size: 13px; margin-top: 8px; display: none; }
+.err.on { display: block; }
+.hidden { display: none !important; }
+.empty { text-align: center; color: var(--mut); padding: 40px 16px; }
+.note { background: #eef2ff; border: 1px solid #dfe3ff; color: #3730a3; font-size: 12.5px; padding: 10px 12px; border-radius: 11px; line-height: 1.6; }
+.live-link { font-size: 12.5px; color: #475467; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- تسجيل الدخول -->
+<section class="auth" id="authView" hidden>
+  <div class="auth-card">
+    <div class="auth-mark">ن</div>
+    <h1>لوحة المحل</h1>
+    <p class="sub">سجّل دخولك تعدّل موقعك: الأسعار، الصور، المواعيد. التغيير بيظهر على الموقع على طول.</p>
+    <form class="card" id="loginForm" autocomplete="on">
+      <label class="fld"><span>الإيميل</span>
+        <input class="inp" id="email" type="email" inputmode="email" dir="ltr" autocomplete="username" required>
+      </label>
+      <label class="fld"><span>كلمة السر</span>
+        <input class="inp" id="password" type="password" dir="ltr" autocomplete="current-password" required>
+      </label>
+      <div class="err" id="authErr"></div>
+      <button class="btn primary block" id="loginBtn" type="submit">دخول</button>
+      <p class="lead" style="margin:12px 0 0;text-align:center">
+        نسيت كلمة السر؟ اطلب من اللي عملّك الموقع يبعتلك لينك جديد.
+      </p>
+    </form>
+  </div>
+</section>
+
+<!-- اللوحة -->
+<section id="appView" hidden>
+  <header class="top">
+    <div class="top-in">
+      <div class="mono" id="mono">؟</div>
+      <div>
+        <b id="siteName">…</b>
+        <span class="small" id="siteSlug" dir="ltr"></span>
+      </div>
+      <div class="top-actions">
+        <a class="btn ghost sm" id="viewSite" target="_blank" rel="noopener">الموقع</a>
+        <button class="btn ghost sm" id="signOut">خروج</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <div class="panel" id="panel"></div>
+
+  <div class="savebar">
+    <div class="savebar-in">
+      <span class="state" id="state">محفوظ</span>
+      <button class="btn primary" id="saveBtn">حفظ التغييرات</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>/* مولّد أوتوماتيك من cloud/config.json — عدّل الـ json مش الملف ده */
+window.NIZAM_SUPABASE={
+  "url": "https://pfdyrczautyqdflqklzs.supabase.co",
+  "anonKey": "sb_publishable_KTYhwkyosqJ2zzcMgSQLjw_qKr7g9d7",
+  "siteBase": "https://abdelhadymokhtar.github.io/nizam-sites/"
+};
+</script>
+<script>/* ==========================================================
+   نِظام — عميل Supabase صغير (fetch بس، من غير أي مكتبات)
+   بيغطي اللي اللوحة محتاجاه: تسجيل الدخول، قراءة/كتابة صف الموقع،
+   ورفع الصور على التخزين.
+   ========================================================== */
+(function () {
+  "use strict";
+
+  var cfg = { url: "", anonKey: "" };
+  var session = null;
+  var KEY = "nizam:session";
+
+  function loadSession() {
+    try { session = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { session = null; }
+    if (session && session.expires_at && session.expires_at * 1000 < Date.now() - 60000) session = null;
+  }
+  function saveSession(s) {
+    session = s;
+    if (s) localStorage.setItem(KEY, JSON.stringify(s));
+    else localStorage.removeItem(KEY);
+  }
+
+  function headers(extra) {
+    var h = { apikey: cfg.url ? cfg.anonKey : "", "Content-Type": "application/json" };
+    if (session && session.access_token) h.Authorization = "Bearer " + session.access_token;
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
+  async function refresh() {
+    if (!session || !session.refresh_token) return false;
+    var r = await fetch(cfg.url + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+    });
+    if (!r.ok) { saveSession(null); return false; }
+    var j = await r.json();
+    j.expires_at = Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+    saveSession(j);
+    return true;
+  }
+
+  async function request(path, opts, retry) {
+    opts = opts || {};
+    opts.headers = headers(opts.headers);
+    var r = await fetch(cfg.url + path, opts);
+    if (r.status === 401 && !retry) {
+      var ok = await refresh();
+      if (ok) return request(path, opts, true);
+    }
+    var text = await r.text();
+    var body = null;
+    try { body = text ? JSON.parse(text) : null; } catch (e) { body = { raw: text }; }
+    if (!r.ok) {
+      var msg = (body && (body.message || body.error_description || body.error || body.msg)) || ("HTTP " + r.status);
+      var err = new Error(msg);
+      err.status = r.status;
+      err.body = body;
+      throw err;
+    }
+    return body;
+  }
+
+  var Supa = {
+    init: function (c) {
+      cfg.url = String((c && c.url) || "").replace(/\/+$/, "");
+      cfg.anonKey = String((c && c.anonKey) || "");
+      loadSession();
+      return Supa;
+    },
+    configured: function () { return !!(cfg.url && cfg.anonKey); },
+    config: function () { return { url: cfg.url, anonKey: cfg.anonKey }; },
+
+    user: function () { return session && session.user ? session.user : null; },
+    email: function () { var u = Supa.user(); return u ? (u.email || "") : ""; },
+
+    signIn: async function (email, password) {
+      var j = await request("/auth/v1/token?grant_type=password", {
+        method: "POST",
+        body: JSON.stringify({ email: email, password: password }),
+      });
+      j.expires_at = Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+      saveSession(j);
+      return j.user;
+    },
+    signUp: async function (email, password) {
+      return request("/auth/v1/signup", {
+        method: "POST",
+        body: JSON.stringify({ email: email, password: password }),
+      });
+    },
+    signOut: async function () {
+      try { await request("/auth/v1/logout", { method: "POST" }); } catch (e) {}
+      saveSession(null);
+    },
+    restore: async function () {
+      if (!session) return null;
+      if (session.expires_at && session.expires_at * 1000 < Date.now() + 60000) await refresh();
+      return Supa.user();
+    },
+
+    /* ---- بيانات ---- */
+    mySites: function () {
+      return request("/rest/v1/sites?select=id,slug,name,published,owner_email,updated_at,data&order=name.asc");
+    },
+    updateSite: function (id, patch) {
+      return request("/rest/v1/sites?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(patch),
+      });
+    },
+
+    /* ---- صور ---- */
+    publicUrl: function (path) { return cfg.url + "/storage/v1/object/public/photos/" + path; },
+    uploadPhoto: async function (slug, blob, ext) {
+      var name = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7) + "." + (ext || "jpg");
+      var path = slug + "/" + name;
+      var h = { apikey: cfg.anonKey, "Content-Type": blob.type || "image/jpeg", "x-upsert": "true" };
+      if (session && session.access_token) h.Authorization = "Bearer " + session.access_token;
+      var r = await fetch(cfg.url + "/storage/v1/object/photos/" + path, { method: "POST", headers: h, body: blob });
+      if (!r.ok) {
+        var t = await r.text();
+        throw new Error("الرفع فشل: " + (t || r.status));
+      }
+      return Supa.publicUrl(path);
+    },
+    removePhoto: async function (publicUrl) {
+      var marker = "/object/public/photos/";
+      var i = publicUrl.indexOf(marker);
+      if (i === -1) return;
+      var path = publicUrl.slice(i + marker.length);
+      var h = { apikey: cfg.anonKey };
+      if (session && session.access_token) h.Authorization = "Bearer " + session.access_token;
+      await fetch(cfg.url + "/storage/v1/object/photos/" + path, { method: "DELETE", headers: h });
+    },
+  };
+
+  window.Supa = Supa;
+})();
+</script>
+<script>/* ==========================================================
+   نِظام — لوحة صاحب المحل (Supabase)
+   كل الكتابة بتمر على RLS في قاعدة البيانات: صاحب المحل بيشوف
+   ويعدّل صفه هو بس، والزائر بيقرا المواقع المنشورة بس.
+   ========================================================== */
+(function () {
+  "use strict";
+
+  var TYPES = {
+    barber: { label: "حلاقة وتجميل", accent: "#c9962f", ink: "#15110c", paper: "#faf7f2" },
+    clinic: { label: "عيادة", accent: "#0e7c86", ink: "#0a2a2e", paper: "#f6fbfb" },
+    workshop: { label: "ورشة", accent: "#c2410c", ink: "#1a1310", paper: "#fdf7f2" },
+    restaurant: { label: "مطعم وكافيه", accent: "#9f1239", ink: "#1b1013", paper: "#fdf5f6" },
+    gym: { label: "جيم ولياقة", accent: "#1d4ed8", ink: "#0d1226", paper: "#f5f7fe" },
+    store: { label: "متجر", accent: "#0f766e", ink: "#0b201e", paper: "#f5fbfa" },
+    general: { label: "خدمات عامة", accent: "#5b21b6", ink: "#150f24", paper: "#f8f6fe" },
+  };
+  var DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var ICONS = ["camera", "scissors", "tooth", "window", "spark", "star", "clock", "pin", "check", "calendar"];
+  var TABS = [
+    { id: "brand", name: "بيانات المحل" },
+    { id: "services", name: "الخدمات" },
+    { id: "photos", name: "الصور" },
+    { id: "hours", name: "المواعيد" },
+    { id: "booking", name: "الحجز" },
+    { id: "look", name: "الشكل" },
+  ];
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function getPath(o, p) { return p.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+  function setPath(o, p, v) {
+    var ks = p.split("."), last = ks.pop(), t = o;
+    ks.forEach(function (k) { if (t[k] == null || typeof t[k] !== "object") t[k] = {}; t = t[k]; });
+    t[last] = v;
+  }
+  function toast(msg, ok) {
+    var el = $("#toast");
+    el.textContent = msg;
+    el.className = "toast on" + (ok ? " ok" : "");
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.className = "toast"; }, 2800);
+  }
+  function normalize(d) {
+    d = d || {};
+    d.brand = d.brand || {};
+    d.hero = d.hero || {};
+    d.contact = d.contact || {};
+    d.booking = d.booking || {};
+    d.sections = d.sections || {};
+    d.services = Array.isArray(d.services) ? d.services : [];
+    d.gallery = Array.isArray(d.gallery) ? d.gallery : [];
+    d.highlights = Array.isArray(d.highlights) ? d.highlights : [];
+    d.hours = Array.isArray(d.hours) ? d.hours : [];
+    d.brand.name = d.brand.name || "";
+    d.brand.monogram = d.brand.monogram || (d.brand.name || "؟").trim().charAt(0);
+    d.brand.accent = d.brand.accent || "#c9962f";
+    d.brand.ink = d.brand.ink || "#15110c";
+    d.brand.paper = d.brand.paper || "#faf7f2";
+    return d;
+  }
+
+  var S = { sites: [], site: null, d: null, tab: "brand", dirty: false, saving: false };
+
+  /* ---------------- auth ---------------- */
+  function showAuth(msg) {
+    $("#appView").hidden = true;
+    $("#authView").hidden = false;
+    var e = $("#authErr");
+    if (msg) { e.textContent = msg; e.classList.add("on"); } else e.classList.remove("on");
+  }
+  function bindAuth() {
+    $("#loginForm").addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      var btn = $("#loginBtn");
+      btn.disabled = true;
+      btn.textContent = "بيدخل…";
+      try {
+        await Supa.signIn($("#email").value.trim(), $("#password").value);
+        await enterApp();
+      } catch (err) {
+        showAuth(err.message === "Invalid login credentials" ? "الإيميل أو كلمة السر مش مظبوطين" : err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    });
+  }
+
+  /* ---------------- app ---------------- */
+  async function enterApp() {
+    $("#authView").hidden = true;
+    $("#appView").hidden = false;
+    try {
+      S.sites = await Supa.mySites();
+    } catch (err) {
+      showAuth("مش قادر أقرا بيانات الموقع: " + err.message);
+      return;
+    }
+    if (!S.sites.length) {
+      $("#appView").hidden = true;
+      $("#authView").hidden = false;
+      showAuth("الإيميل ده مش مربوط بأي موقع. كلّم اللي عملّك الموقع.");
+      return;
+    }
+    selectSite(S.sites[0]);
+  }
+
+  /* لو الصف لسه فاضي، بنبدأ من بيانات الموقع المنشور نفسه
+     (الصفحة فيها نسختها من البيانات)، فالمالك مش بيبدأ من صفحة بيضا. */
+  async function seedFromPublished(site) {
+    var base = (window.NIZAM_SUPABASE && window.NIZAM_SUPABASE.siteBase) || "";
+    if (!base) return null;
+    try {
+      var r = await fetch(base + site.slug + ".html?seed=" + Date.now());
+      if (!r.ok) return null;
+      var html = await r.text();
+      var m = html.match(/window\.__DATA__=(\{[\s\S]*?\});<\/script>/);
+      if (!m) return null;
+      var d = JSON.parse(m[1]);
+      return d && d.brand ? d : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function selectSite(site) {
+    S.site = site;
+    var seed = null;
+    var isEmpty = !site.data || !site.data.brand || !(site.data.services || []).length;
+    if (isEmpty) seed = await seedFromPublished(site);
+    S.d = normalize(clone(seed || site.data || {}));
+    S.dirty = false;
+    $("#mono").textContent = S.d.brand.monogram || "؟";
+    $("#mono").style.background = S.d.brand.accent;
+    $("#siteName").textContent = S.d.brand.name || site.name || site.slug;
+    $("#siteSlug").textContent = "/" + site.slug;
+    var base = (window.NIZAM_SUPABASE && window.NIZAM_SUPABASE.siteBase) || "";
+    $("#viewSite").href = base ? base + site.slug + ".html" : "#";
+    paintTabs();
+    paintPanel();
+    setState("saved");
+  }
+
+  function setState(kind) {
+    var el = $("#state");
+    if (kind === "dirty") { el.className = "state dirty"; el.textContent = "فيه تغييرات مش محفوظة"; }
+    else if (kind === "saving") { el.className = "state"; el.textContent = "بيحفظ…"; }
+    else if (kind === "saved") { el.className = "state saved"; el.textContent = "محفوظ ✓"; }
+    else { el.className = "state"; el.textContent = "محفوظ"; }
+  }
+
+  function paintTabs() {
+    $("#tabs").innerHTML = TABS.map(function (t) {
+      return '<button data-tab="' + t.id + '" class="' + (t.id === S.tab ? "on" : "") + '">' + t.name + "</button>";
+    }).join("");
+    $$("#tabs [data-tab]").forEach(function (b) {
+      b.onclick = function () { S.tab = b.dataset.tab; paintTabs(); paintPanel(); };
+    });
+  }
+
+  /* ---------------- panels ---------------- */
+  function fld(label, inner, hint) {
+    return '<label class="fld"><span>' + esc(label) + "</span>" + inner + (hint ? "<small>" + esc(hint) + "</small>" : "") + "</label>";
+  }
+  function inp(path, o) {
+    o = o || {};
+    var v = getPath(S.d, path);
+    if (o.area) return '<textarea class="inp" rows="' + (o.rows || 3) + '" data-path="' + path + '" placeholder="' + esc(o.ph || "") + '">' + esc(v || "") + "</textarea>";
+    return '<input class="inp" type="' + (o.type || "text") + '" data-path="' + path + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(o.ph || "") + '"' + (o.dir ? ' dir="' + o.dir + '"' : "") + ">";
+  }
+
+  function panelBrand() {
+    return '<p class="lead">الاسم والنصوص اللي العميل بيشوفها أول ما يفتح الموقع.</p>' +
+      '<div class="card">' +
+        fld("اسم المحل", inp("brand.name")) +
+        fld("نوع النشاط", '<select class="inp" data-path="type">' + Object.keys(TYPES).map(function (k) {
+          return '<option value="' + k + '"' + (S.d.type === k ? " selected" : "") + ">" + TYPES[k].label + "</option>";
+        }).join("") + "</select>") +
+        fld("الحرف اللي على اللوجو", inp("brand.monogram"), "حرف واحد") +
+        fld("العنوان الكبير", inp("hero.title")) +
+        fld("الوصف", inp("hero.sub", { area: true, rows: 3 })) +
+        fld("نبذة", inp("about", { area: true, rows: 4 })) +
+      "</div>" +
+      '<div class="card">' +
+        fld("رقم الواتساب", inp("contact.whatsapp", { ph: "201000000000", dir: "ltr" }), "بكود الدولة من غير +") +
+        fld("رقم التليفون اللي يظهر", inp("contact.phone", { dir: "ltr" })) +
+        fld("العنوان", inp("contact.address")) +
+        fld("لينك إنستجرام", inp("contact.instagram", { dir: "ltr" })) +
+      "</div>";
+  }
+
+  function panelServices() {
+    return '<p class="lead">الخدمات والأسعار. سيب السعر فاضي لو مش عايز يظهر.</p>' +
+      '<div class="list">' + S.d.services.map(function (s, i) {
+        return '<div class="svc-item">' +
+          '<div class="svc-line">' +
+            '<input class="inp" data-list="services" data-idx="' + i + '" data-key="name" value="' + esc(s.name) + '" placeholder="اسم الخدمة">' +
+            '<input class="inp" type="number" inputmode="numeric" data-list="services" data-idx="' + i + '" data-key="price" data-num="1" value="' + esc(s.price) + '" placeholder="السعر">' +
+            '<input class="inp unit" data-list="services" data-idx="' + i + '" data-key="unit" value="' + esc(s.unit || "") + '" placeholder="متر/نفر">' +
+            '<button class="ic" data-del="services:' + i + '" title="حذف">✕</button>' +
+          "</div>" +
+          '<input class="inp" data-list="services" data-idx="' + i + '" data-key="note" value="' + esc(s.note || "") + '" placeholder="وصف قصير (اختياري)">' +
+        "</div>";
+      }).join("") + "</div>" +
+      '<button class="btn ghost block" data-add="services" style="margin-top:10px">+ خدمة جديدة</button>';
+  }
+
+  function panelPhotos() {
+    return '<p class="lead">ارفع صور شغلك من كاميرا الموبايل. أول صورة هي اللي بتظهر الأول.</p>' +
+      '<div class="photos" id="photos">' + S.d.gallery.map(function (g, i) {
+        var src = typeof g === "string" ? g : g.src;
+        return '<div class="photo">' +
+          (src ? '<img src="' + esc(src) + '" alt="">' : '<div style="height:100%;display:grid;place-items:center;color:#98a2b3;font-size:12px">' + esc((g && g.icon) || "صورة") + "</div>") +
+          '<button class="del" data-delphoto="' + i + '" title="حذف الصورة">✕</button>' +
+          '<div class="cap"><input data-list="gallery" data-idx="' + i + '" data-key="caption" value="' + esc((g && g.caption) || "") + '" placeholder="وصف الصورة"></div>' +
+        "</div>";
+      }).join("") +
+      '<label class="add-photo" id="addPhoto"><span>＋</span>ضيف صورة</label>' +
+      "</div>" +
+      '<input type="file" id="fileInput" accept="image/*" hidden>';
+  }
+
+  function panelHours() {
+    var order = [6, 0, 1, 2, 3, 4, 5];
+    return '<p class="lead">من المواعيد دي الموقع بيحسب «مفتوح دلوقتي» وأوقات الحجز.</p>' +
+      order.map(function (day) {
+        var i = S.d.hours.findIndex(function (h) { return Number(h.day) === day; });
+        if (i === -1) { S.d.hours.push({ day: day, open: "10:00", close: "22:00", closed: false }); i = S.d.hours.length - 1; }
+        var h = S.d.hours[i];
+        return '<div class="hrow">' +
+          "<b>" + DAYS[day] + "</b>" +
+          '<input class="inp" type="time" data-list="hours" data-idx="' + i + '" data-key="open" value="' + esc(h.open) + '"' + (h.closed ? " disabled" : "") + ">" +
+          '<input class="inp" type="time" data-list="hours" data-idx="' + i + '" data-key="close" value="' + esc(h.close) + '"' + (h.closed ? " disabled" : "") + ">" +
+          '<label class="chk"><input type="checkbox" data-list="hours" data-idx="' + i + '" data-key="closed"' + (h.closed ? " checked" : "") + "> مقفول</label>" +
+        "</div>";
+      }).join("");
+  }
+
+  function panelBooking() {
+    return '<div class="card">' +
+      '<label class="chk" style="font-size:14px"><input type="checkbox" data-path="booking.enabled"' + (S.d.booking.enabled !== false ? " checked" : "") + "> الحجز شغال في الموقع</label>" +
+      '<p class="lead" style="margin:10px 0 0">الحجز بيوصل على واتساب المحل على طول — مفيش تطبيق يحتاجه العميل.</p>' +
+      "</div>" +
+      '<div class="card">' +
+        fld("كل قد إيه موعد؟", '<select class="inp" data-path="booking.slotStep">' + [15, 20, 30, 45, 60, 90].map(function (n) {
+          return '<option value="' + n + '"' + (Number(S.d.booking.slotStep) === n ? " selected" : "") + ">" + n + " دقيقة</option>";
+        }).join("") + "</select>") +
+        fld("كام يوم قدام متاح للحجز؟", '<select class="inp" data-path="booking.days">' + [3, 5, 7, 10, 14].map(function (n) {
+          return '<option value="' + n + '"' + (Number(S.d.booking.days) === n ? " selected" : "") + ">" + n + " يوم</option>";
+        }).join("") + "</select>") +
+        fld("ملاحظة تحت زرار الحجز", inp("booking.note", { area: true, rows: 2 })) +
+      "</div>";
+  }
+
+  function panelLook() {
+    var names = { services: "الخدمات", gallery: "الصور", about: "نبذة ومميزات", hours: "المواعيد", contact: "التواصل" };
+    return '<p class="lead">الألوان بتتغير في الموقع كله على طول.</p>' +
+      '<div class="card">' +
+        fld("اللون الأساسي", '<div class="row"><input class="inp" type="color" style="width:56px;flex:none;padding:3px" data-path="brand.accent" value="' + esc(S.d.brand.accent) + '"><input class="inp" dir="ltr" data-path="brand.accent" value="' + esc(S.d.brand.accent) + '"></div>') +
+        fld("اللون الغامق", '<div class="row"><input class="inp" type="color" style="width:56px;flex:none;padding:3px" data-path="brand.ink" value="' + esc(S.d.brand.ink) + '"><input class="inp" dir="ltr" data-path="brand.ink" value="' + esc(S.d.brand.ink) + '"></div>') +
+        fld("لون الخلفية", '<div class="row"><input class="inp" type="color" style="width:56px;flex:none;padding:3px" data-path="brand.paper" value="' + esc(S.d.brand.paper) + '"><input class="inp" dir="ltr" data-path="brand.paper" value="' + esc(S.d.brand.paper) + '"></div>') +
+        '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">' + Object.keys(TYPES).map(function (k) {
+          return '<button class="btn ghost sm" data-pal="' + k + '">' + TYPES[k].label + "</button>";
+        }).join("") + "</div>" +
+      "</div>" +
+      '<div class="card"><div class="grp" style="margin-top:0">أقسام الموقع</div>' +
+        Object.keys(names).map(function (k) {
+          var on = !S.d.sections || S.d.sections[k] !== false;
+          return '<label class="chk" style="display:flex;margin-bottom:8px;font-size:14px"><input type="checkbox" data-path="sections.' + k + '"' + (on ? " checked" : "") + "> " + names[k] + "</label>";
+        }).join("") +
+      "</div>";
+  }
+
+  function paintPanel() {
+    var map = { brand: panelBrand, services: panelServices, photos: panelPhotos, hours: panelHours, booking: panelBooking, look: panelLook };
+    $("#panel").innerHTML = map[S.tab]();
+    if (S.tab === "photos") bindPhotos();
+  }
+
+  /* ---------------- events ---------------- */
+  function markDirty() {
+    S.dirty = true;
+    setState("dirty");
+    $("#mono").textContent = S.d.brand.monogram || "؟";
+    $("#mono").style.background = S.d.brand.accent;
+    $("#siteName").textContent = S.d.brand.name || S.site.name || S.site.slug;
+  }
+
+  function bindPanelEvents() {
+    var panel = $("#panel");
+    panel.addEventListener("input", function (e) {
+      var el = e.target;
+      if (!el || !el.dataset) return;
+      var val = el.type === "checkbox" ? el.checked : el.value;
+      if (el.dataset.path) setPath(S.d, el.dataset.path, val);
+      else if (el.dataset.list) {
+        var arr = S.d[el.dataset.list];
+        var item = arr && arr[+el.dataset.idx];
+        if (!item) return;
+        if (el.dataset.key === "closed") item.closed = val;
+        else item[el.dataset.key] = el.dataset.num ? Number(val) : val;
+      }
+      markDirty();
+    });
+    panel.addEventListener("change", function (e) {
+      if (e.target && e.target.tagName === "SELECT") e.target.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    panel.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-add],[data-del],[data-pal],[data-delphoto]");
+      if (!b) return;
+      if (b.dataset.add === "services") {
+        S.d.services.push({ name: "", price: "", duration: 30, note: "", featured: false });
+        paintPanel(); markDirty();
+      }
+      if (b.dataset.del) {
+        var p = b.dataset.del.split(":");
+        S.d[p[0]].splice(+p[1], 1);
+        paintPanel(); markDirty();
+      }
+      if (b.dataset.pal) {
+        var t = TYPES[b.dataset.pal];
+        S.d.brand.accent = t.accent; S.d.brand.ink = t.ink; S.d.brand.paper = t.paper;
+        paintPanel(); markDirty();
+      }
+      if (b.dataset.delphoto != null) {
+        var idx = +b.dataset.delphoto;
+        var g = S.d.gallery[idx];
+        var src = typeof g === "string" ? g : g && g.src;
+        S.d.gallery.splice(idx, 1);
+        if (src && src.indexOf("/storage/v1/object/public/photos/") !== -1) Supa.removePhoto(src);
+        paintPanel(); markDirty();
+      }
+    });
+  }
+
+  function bindPhotos() {
+    var add = $("#addPhoto"), file = $("#fileInput");
+    add.onclick = function () { file.click(); };
+    file.onchange = async function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      add.classList.add("uploading");
+      add.innerHTML = "<span>…</span>بيرفع";
+      try {
+        var blob = await shrink(f, 1400, 0.82);
+        var url = await Supa.uploadPhoto(S.site.slug, blob, "jpg");
+        S.d.gallery.push({ src: url, caption: "" });
+        await save(true);
+        paintPanel();
+        toast("الصورة اترفعت ✓", true);
+      } catch (err) {
+        toast("الرفع فشل: " + err.message);
+        paintPanel();
+      } finally {
+        file.value = "";
+      }
+    };
+  }
+
+  function shrink(file, max, q) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), fr = new FileReader();
+      fr.onload = function () { img.src = fr.result; };
+      fr.onerror = reject;
+      img.onload = function () {
+        var w = img.width, h = img.height;
+        if (w > max) { h = Math.round((h * max) / w); w = max; }
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error("مش قادر أجهز الصورة")); }, "image/jpeg", q);
+      };
+      img.onerror = function () { reject(new Error("الملف مش صورة")); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function save(silent) {
+    if (S.saving) return;
+    S.saving = true;
+    setState("saving");
+    $("#saveBtn").disabled = true;
+    try {
+      var payload = { data: S.d, name: S.d.brand.name || S.site.name, updated_at: new Date().toISOString() };
+      var rows = await Supa.updateSite(S.site.id, payload);
+      if (rows && rows[0]) S.site = rows[0];
+      S.dirty = false;
+      setState("saved");
+      if (!silent) toast("اتحفظ ✓ التغيير ظاهر على الموقع", true);
+    } catch (err) {
+      setState("dirty");
+      toast("الحفظ فشل: " + err.message);
+    } finally {
+      S.saving = false;
+      $("#saveBtn").disabled = false;
+    }
+  }
+
+  function bindApp() {
+    bindPanelEvents();
+    $("#saveBtn").onclick = function () { save(false); };
+    $("#signOut").onclick = async function () {
+      await Supa.signOut();
+      location.reload();
+    };
+    window.addEventListener("beforeunload", function (e) {
+      if (S.dirty) { e.preventDefault(); e.returnValue = ""; }
+    });
+  }
+
+  async function boot() {
+    Supa.init(window.NIZAM_SUPABASE || {});
+    bindAuth();
+    bindApp();
+    if (!Supa.configured()) {
+      showAuth("الإعدادات ناقصة: املا cloud/config.js بـ url و anonKey.");
+      return;
+    }
+    var u = await Supa.restore();
+    if (u) enterApp();
+    else showAuth();
+  }
+
+  document.addEventListener("DOMContentLoaded", boot);
+})();
+</script>
+</body>
+</html>
