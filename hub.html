@@ -96,7 +96,7 @@
         </div>
         <div class="fld">
           <label for="slug">الرابط (إنجليزي)</label>
-          <input id="slug" dir="ltr" required placeholder="nour-barber" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]">
+          <input id="slug" dir="ltr" required placeholder="مثال: nour-barber" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]">
           <div class="hint">حروف إنجليزي صغيرة وأرقام وشرطات. ده اللي هيبقى في لينك الموقع.</div>
         </div>
         <div class="fld">
@@ -199,7 +199,9 @@ window.NIZAM_SUPABASE={
       var b = document.createElement("b");
       b.textContent = (s.data && s.data.brand && s.data.brand.name) || s.name || s.slug;
       var sp = document.createElement("span");
-      sp.textContent = s.slug + " · " + (s.published ? "منشور" : "مخفي");
+      sp.textContent = s.slug;
+      sp.dir = "ltr";
+      sp.style.textAlign = "right";
       nm.appendChild(b);
       nm.appendChild(sp);
       var tag = document.createElement("span");
