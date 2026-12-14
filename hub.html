@@ -57,6 +57,9 @@
     .pane.right{border-inline-start:0;border-top:1px solid var(--line)}
   }
   .muted{color:var(--muted);font-size:13px}
+  .rowtools{display:flex;flex-direction:column;gap:6px}
+  .rowtools button{font-size:12px;padding:5px 9px}
+  @media (max-width:520px){ .clients li{flex-wrap:wrap} }
 </style>
 </head>
 <body>
@@ -68,6 +71,7 @@
     <small id="subtitle">بيتحمّل…</small>
   </div>
   <div class="sp"></div>
+  <button id="rotateBtn" type="button" hidden>جدّد المفتاح</button>
   <button id="addBtn" type="button" hidden>+ عميل جديد</button>
 </header>
 
@@ -77,6 +81,15 @@
   <section id="noKey" class="card" hidden>
     <h2>اللينك مش مظبوط</h2>
     <p class="muted">افتح اللينك اللي وصلك بالكامل، أو اطلب لينك جديد من اللي عملّك الموقع.</p>
+  </section>
+
+  <section id="keyCard" class="card" hidden>
+    <h2 id="keyCardTitle">لينكك الجديد</h2>
+    <div class="msg ok on">اللينك القديم اتقفل خلاص ومش شغال. اللينك الجديد ده بيتعرض مرة واحدة بس — انسخه أو افتح بيه على طول.</div>
+    <div class="v"><code id="newKeyLink"></code><button class="ghost sm" data-copy="newKeyLink" type="button">نسخ</button></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="useNewKey" type="button">افتح باللينك الجديد</button>
+    </div>
   </section>
 
   <section id="home" hidden>
@@ -186,6 +199,28 @@ window.NIZAM_SUPABASE={
     $("#openSite").href = siteUrl(site.slug);
   }
 
+  var pendingKey = "";
+  function showKeyCard(tok, label) {
+    pendingKey = tok;
+    $("#newKeyLink").textContent = ownerUrl(tok);
+    $("#keyCardTitle").textContent = label || "لينكك الجديد";
+    $("#keyCard").hidden = false;
+    $("#keyCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("#rotateBtn").addEventListener("click", async function () {
+    if (!confirm("ده هيقفل مفتاحك الحالي فورًا ويطلع واحد جديد. أي جهاز داخل بالمفتاح القديم هيخرج. تكمل؟")) return;
+    try {
+      var r = await api("/rest/v1/rpc/link_rotate", { p_token: KEY });
+      showKeyCard(r.token, "لينكك الجديد");
+    } catch (e) { alert(e.message); }
+  });
+
+  $("#useNewKey").addEventListener("click", function () {
+    if (!pendingKey) return;
+    location.href = "hub.html?k=" + encodeURIComponent(pendingKey);
+  });
+
   function renderHome() {
     var list = $("#clients");
     list.innerHTML = "";
@@ -215,6 +250,36 @@ window.NIZAM_SUPABASE={
       li.appendChild(nm);
       li.appendChild(tag);
       li.appendChild(btn);
+      if (HOME && HOME.role === "admin") {
+        var tools = document.createElement("div");
+        tools.className = "rowtools";
+        var re = document.createElement("button");
+        re.className = "ghost sm";
+        re.type = "button";
+        re.textContent = "لينك جديد";
+        re.addEventListener("click", async function () {
+          if (!confirm("ده هيلغي لينك صاحب المحل القديم ويطلع واحد جديد. تكمل؟")) return;
+          try {
+            var r = await api("/rest/v1/rpc/link_reissue", { p_token: KEY, p_slug: s.slug });
+            showKeyCard(r.owner_token, "لينك صاحب المحل الجديد");
+          } catch (e) { alert(e.message); }
+        });
+        var rv = document.createElement("button");
+        rv.className = "ghost sm";
+        rv.type = "button";
+        rv.textContent = "اقفل اللينك";
+        rv.addEventListener("click", async function () {
+          if (!confirm("ده هيقفل لينك صاحب المحل خلاص. تكمل؟")) return;
+          try {
+            await api("/rest/v1/rpc/link_revoke", { p_token: KEY, p_slug: s.slug });
+            alert("اتقفل. صاحب المحل مش هيقدر يدخل تاني.");
+            load();
+          } catch (e) { alert(e.message); }
+        });
+        tools.appendChild(re);
+        tools.appendChild(rv);
+        li.appendChild(tools);
+      }
       list.appendChild(li);
     });
   }
@@ -224,6 +289,7 @@ window.NIZAM_SUPABASE={
     $("#home").hidden = false;
     $("#loading").hidden = true;
     $("#addBtn").hidden = !(HOME && HOME.role === "admin");
+    $("#rotateBtn").hidden = !(HOME && HOME.role === "admin");
     $("#addCard").hidden = !(HOME && HOME.role === "admin");
     $("#subtitle").textContent = HOME && HOME.role === "admin" ? "كل عملائك في مكان واحد" : "بتعدّل محلك";
     renderHome();
