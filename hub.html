@@ -59,6 +59,7 @@
   .muted{color:var(--muted);font-size:13px}
   .rowtools{display:flex;flex-direction:column;gap:6px}
   .rowtools button{font-size:12px;padding:5px 9px}
+  .rowtools button.danger{color:var(--bad);border-color:#f6c9c6}
   @media (max-width:520px){ .clients li{flex-wrap:wrap} }
 </style>
 </head>
@@ -276,8 +277,39 @@ window.NIZAM_SUPABASE={
             load();
           } catch (e) { alert(e.message); }
         });
+        var dl = document.createElement("button");
+        dl.className = "ghost sm danger";
+        dl.type = "button";
+        dl.textContent = "حذف";
+        dl.addEventListener("click", async function () {
+          var typed = prompt("ده هيحذف الموقع وبياناته وصوره ولينك صاحبه خلاص، ومفيش رجوع. اكتب اسم الرابط للتأكيد: " + s.slug);
+          if (typed === null) return;
+          if (typed.trim() !== s.slug) { alert("الاسم مش مطابق. اتلغى الحذف."); return; }
+          try {
+            var gal = (s.data && s.data.gallery) || [];
+            var marker = "/object/public/photos/";
+            var paths = [];
+            for (var i = 0; i < gal.length; i++) {
+              var src = typeof gal[i] === "string" ? gal[i] : (gal[i] && gal[i].src) || "";
+              var at = src.indexOf(marker);
+              if (at > -1) paths.push(src.slice(at + marker.length));
+            }
+            if (paths.length) {
+              for (var j = 0; j < paths.length; j++) {
+                await fetch(CFG.url + "/storage/v1/object/photos/" + paths[j], {
+                  method: "DELETE",
+                  headers: { apikey: CFG.anonKey }
+                });
+              }
+            }
+            await api("/rest/v1/rpc/link_delete", { p_token: KEY, p_slug: s.slug, p_confirm: s.slug });
+            alert("اتحذف خلاص، وبياناته وصوره ولينك صاحبه.");
+            load();
+          } catch (e) { alert(e.message); }
+        });
         tools.appendChild(re);
         tools.appendChild(rv);
+        tools.appendChild(dl);
         li.appendChild(tools);
       }
       list.appendChild(li);
